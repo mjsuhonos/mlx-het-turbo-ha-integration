@@ -1,0 +1,54 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MLX HET Turbo",
+        "description": "Connect to the mlx-het-turbo hardware API.",
+        "data": {
+          "url": "mlx-het-turbo URL"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to mlx-het-turbo."
+    },
+    "abort": {
+      "already_configured": "This mlx-het-turbo instance is already configured."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "ane_active": { "name": "ANE active" },
+      "ane_cache_ready": { "name": "ANE cache ready" },
+      "metal_available": { "name": "Metal available" },
+      "swiftc_available": { "name": "Swift compiler available" },
+      "dual_ane_recommended": { "name": "Dual ANE recommended" },
+      "has_gpu_nax": { "name": "GPU NAX support" },
+      "has_dual_ane": { "name": "Dual ANE support" }
+    },
+    "sensor": {
+      "server_state": { "name": "Server state" },
+      "active_model": { "name": "Active model" },
+      "progress": { "name": "Progress" },
+      "elapsed_time": { "name": "Elapsed time" },
+      "warmup_time": { "name": "Warmup time" },
+      "chip_label": { "name": "Chip" },
+      "unified_memory": { "name": "Unified memory" },
+      "recommended_working_set": { "name": "Recommended working set" },
+      "gpu_bf16_tflops": { "name": "GPU BF16 performance" },
+      "gpu_q8_tflops": { "name": "GPU Q8 performance" },
+      "ane_qkv_tflops": { "name": "ANE QKV performance" },
+      "ane_ffn_tflops": { "name": "ANE FFN performance" },
+      "dual_ane_speedup": { "name": "Dual ANE speedup" },
+      "bf16_qkv_ane_frac": { "name": "BF16 QKV ANE fraction" },
+      "bf16_ffn_ane_frac": { "name": "BF16 FFN ANE fraction" },
+      "q8_qkv_ane_frac": { "name": "Q8 QKV ANE fraction" },
+      "q8_ffn_ane_frac": { "name": "Q8 FFN ANE fraction" },
+      "calibration_duration": { "name": "Calibration duration" },
+      "calibrated_at": { "name": "Calibrated at" },
+      "execution_mode": { "name": "Execution mode" },
+      "estimated_ane_disk": { "name": "Estimated ANE disk" },
+      "estimated_gpu_weights": { "name": "Estimated GPU weights" }
+    }
+  }
+}

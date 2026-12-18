@@ -2,8 +2,8 @@
 
 ## Scope
 
-- This repo is a Home Assistant custom integration for HACS; integration code lives under `custom_components/omlx_monitor/`.
-- `main` is released/stable; `develop` receives PRs. Release tags are cut from `main` and should match `manifest.json` version, e.g. `v0.2.0`.
+- This repo is a Home Assistant custom integration for HACS; integration code lives under `custom_components/mlx_het_turbo/`.
+- `main` is released/stable; `develop` receives PRs. Release tags are cut from `main` and should match `manifest.json` version, e.g. `v0.1.0`.
 
 ## Verification
 
@@ -11,21 +11,20 @@
 - Run the only documented check after Python changes:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile custom_components/omlx_monitor/*.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile custom_components/mlx_het_turbo/*.py
 ```
 
 ## Runtime/API Facts
 
-- The integration logs into oMLX with the main admin API key via `/admin/api/login`, then polls `/admin/api/stats` every 10 seconds.
-- Keep compatibility notes tied to the oMLX `0.6.x` dashboard API shape unless verified against another version.
-- Do not log, document, or commit real API keys, local logs with secrets, or user network details.
+- The integration polls `GET /api/hardware` on the mlx-het-turbo server every 10 seconds. The endpoint does not require authentication.
+- `mlx-het-turbo-api-hardware.json` in the repo root is the reference response shape. Keep compatibility notes tied to that shape unless verified against another version.
+- Do not log, document, or commit local logs with secrets or user network details.
 
 ## Entity Model
 
-- Global sensors are defined in `SENSORS` in `sensor.py`.
-- Per-loaded-model sensors are defined in `MODEL_SENSORS`; they are created dynamically when a model appears in `active_models.models`.
-- Home Assistant may keep stale per-model entity registry entries after a model unloads; this is documented behavior, not cleanup code to add casually.
-- Keep raw oMLX payload attributes only on high-value sensors (`loaded_models`, model `status`, model `cache_ssd`) to avoid bloating every entity.
+- Global sensors are defined in `SENSORS` in `sensor.py`; boolean flags are in `BINARY_SENSORS` in `binary_sensor.py`.
+- There is a single device per configured server. There are no per-model dynamic entities; the active model is exposed as a text sensor.
+- Keep raw mlx-het-turbo payload fields as attributes only on high-value sensors (`server_state`, `chip`, `progress`, `execution_mode`, and the ANE fraction sensors) to avoid bloating every entity.
 
 ## HACS/Public Repo
 

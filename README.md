@@ -1,103 +1,92 @@
-# oMLX Monitor for Home Assistant
+# MLX HET Turbo for Home Assistant
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz/)
 
-Home Assistant custom integration for monitoring an [oMLX](https://omlx.ai/) server.
+Home Assistant custom integration for monitoring an [mlx-het-turbo](https://github.com/mjsuhonos/mlx-het-turbo) server on Apple Silicon.
 
-It polls the same admin dashboard endpoint used by oMLX, `/admin/api/stats`, and exposes server, cache, request, and per-loaded-model metrics as Home Assistant sensors.
+It polls the `/api/hardware` endpoint and exposes hardware capability, calibration, execution policy, and generation status metrics as Home Assistant sensors.
 
 ## Features
 
 - Local polling, no cloud dependency.
-- UI setup through Home Assistant config flow.
+- UI setup through Home Assistant config flow, URL only — no API key required.
 - HACS custom repository compatible.
-- Server-wide dashboard metrics.
-- Runtime SSD and memory cache observability.
-- Dynamic sensors for every currently loaded oMLX model.
-- Raw oMLX model/cache payloads exposed as attributes on the most useful sensors.
+- Chip capability and unified memory sensors.
+- GPU/ANE performance and calibration sensors.
+- Execution policy sensors with raw policy payloads as attributes.
+- Live generation status: state, active model, progress, elapsed/warmup time.
+- Binary sensors for ANE activity, cache readiness, and toolchain availability.
 
 ## Install
 
 ### HACS
 
 1. Open **HACS > Integrations > Custom repositories**.
-2. Add `https://github.com/osviel91/omlx-ha-integration`.
+2. Add `https://github.com/mjsuhonos/mlx-het-turbo-ha-integration`.
 3. Select category **Integration**.
-4. Install **oMLX Monitor**.
+4. Install **MLX HET Turbo**.
 5. Restart Home Assistant.
 
 ### Manual
 
-Copy `custom_components/omlx_monitor` into your Home Assistant `custom_components` folder and restart Home Assistant.
+Copy `custom_components/mlx_het_turbo` into your Home Assistant `custom_components` folder and restart Home Assistant.
 
 ## Configure
 
-Add the integration from **Settings > Devices & services > Add integration > oMLX Monitor**.
+Add the integration from **Settings > Devices & services > Add integration > MLX HET Turbo**.
 
-Use the oMLX server URL, for example `http://192.168.1.20:8000`, and the main oMLX API key.
+Use the mlx-het-turbo server URL, for example `http://m6.local:8088` or `http://127.0.0.1:8088`.
 
-The integration logs in through `/admin/api/login` and then polls `/admin/api/stats` every 10 seconds.
+The integration polls `GET /api/hardware` every 10 seconds. The endpoint does not require authentication.
 
-## Global Sensors
-
-| Sensor | Unit | Description |
-| --- | --- | --- |
-| Total prefill tokens | tokens | Session prompt/prefill tokens reported by oMLX. |
-| Cached tokens | tokens | Prompt tokens served from cache. |
-| Cache efficiency | % | Cached tokens versus total prefill tokens. |
-| Average prefill speed | tok/s | Average prompt processing speed. |
-| Average generation speed | tok/s | Average output token generation speed. |
-| Total requests | count | Requests handled by the server session. |
-| Active requests | count | Requests currently running. |
-| Waiting requests | count | Requests waiting in scheduler queues. |
-| Loaded models | count | Models currently loaded or loading. Includes active model and runtime cache payloads as attributes. |
-| Process/model memory used | GiB | Current oMLX model/process memory usage as reported by the dashboard. |
-| Process/model memory limit | GiB | Current oMLX model/process memory ceiling. |
-| Memory pressure soft limit | GiB | Soft memory pressure threshold. |
-| Memory pressure hard limit | GiB | Hard memory pressure threshold. |
-| Runtime cache SSD | GiB | Total SSD runtime cache size. |
-| Runtime cache SSD limit | GiB | Configured/effective SSD cache limit. |
-| Runtime cache memory | GiB | Hot in-memory runtime cache size. |
-| Runtime cache memory limit | GiB | Hot in-memory cache limit. |
-| Runtime cache memory entries | count | Hot cache entries. |
-| Runtime cache SSD files | count | SSD cache files. |
-
-## Per-Model Sensors
-
-For every loaded model, the integration creates a separate Home Assistant device named `oMLX <model id>` with these sensors:
+## Sensors
 
 | Sensor | Unit | Description |
 | --- | --- | --- |
-| Status | text | `loading`, `active`, or `idle`. Includes the raw active model payload as attributes. |
-| Actual size | GiB | Actual loaded model size when oMLX reports it. |
-| Estimated size | GiB | Estimated model memory footprint. |
-| Active requests | count | Active requests for this model. |
-| Waiting requests | count | Queued requests for this model. |
-| Prefilling requests | count | Requests currently in prefill. |
-| Generating requests | count | Requests currently generating tokens. |
-| Generation speed | tok/s | Sum of current generation speed for active generating requests. Includes per-request generation details as attributes. |
-| Idle time | seconds | Seconds since last access, when available. |
-| TTL remaining | seconds | Remaining unload TTL, when configured. |
-| Cache SSD | GiB | SSD runtime cache used by this model. Includes raw per-model cache payload as attributes. |
-| Cache memory | GiB | Hot memory cache used by this model. |
-| Cache SSD files | count | SSD cache files for this model. |
-| Cache indexed blocks | count | Indexed cache blocks. |
-| Cache memory entries | count | Hot cache entries for this model. |
+| Server state | text | Current server state (`ready`, running states, errors). Includes `detail`, `last_error`, `last_traceback`, `mcp_command`, and verified speedup as attributes. |
+| Active model | text | Model currently loaded for generation. |
+| Progress | % | Current generation progress. Includes `step`, `total`, and `stage` as attributes. |
+| Elapsed time | s | Elapsed generation time, when running. |
+| Warmup time | s | Model warmup duration. |
+| Chip | text | Human-readable chip label. Includes device name, architecture, generation, tier, ANE format, and 512-enable flag as attributes. |
+| Unified memory | GB | Total unified memory of the chip. |
+| Recommended working set | GB | Recommended memory working set. |
+| GPU BF16 performance | TFLOPS | Calibrated GPU BF16 throughput. |
+| GPU Q8 performance | TFLOPS | Calibrated GPU Q8 throughput. |
+| ANE QKV performance | TFLOPS | Calibrated ANE QKV throughput. |
+| ANE FFN performance | TFLOPS | Calibrated ANE FFN throughput. |
+| Dual ANE speedup | x | Measured dual-ANE speedup factor. |
+| BF16/Q8 QKV/FFN ANE fraction | % | Fraction of each stage executed on the ANE. Video variants exposed as attributes. |
+| Calibration duration | s | Time the calibration run took. |
+| Calibrated at | timestamp | When calibration completed. |
+| Execution mode | text | Active execution mode string. Includes tile size, ANE window, SRAM chunking, and stage constants as attributes. |
+| Estimated ANE disk | GB | Estimated ANE-resident weights on disk. |
+| Estimated GPU weights | GB | Estimated GPU-resident weights. |
 
-Per-model entities are created when a model appears in oMLX's active model list. Home Assistant keeps old entity registry entries after models unload; disable or remove entities you no longer want.
+## Binary Sensors
+
+| Sensor | Description |
+| --- | --- |
+| ANE active | Whether the ANE is currently in use. |
+| ANE cache ready | Whether the ANE cache is prepared. |
+| Metal available | Metal toolchain availability. |
+| Swift compiler available | `swiftc` availability. |
+| Dual ANE recommended | Whether the calibration recommends dual-ANE execution. |
+| GPU NAX support | Chip has GPU NAX units. |
+| Dual ANE support | Chip has a dual-ANE configuration. |
 
 ## Security
 
-This integration uses the main oMLX admin API key because the dashboard stats endpoint requires admin authentication. Keep oMLX on a trusted network, or put it behind HTTPS/authentication if you expose it outside localhost/LAN.
+The `/api/hardware` endpoint does not require authentication. Keep mlx-het-turbo on a trusted network, or put it behind HTTPS/authentication if you expose it outside localhost/LAN.
 
 ## Compatibility
 
-Tested against oMLX dashboard API shape from oMLX `0.6.x`. If oMLX changes `/admin/api/stats`, open an issue with the response shape and Home Assistant logs.
+Tested against the mlx-het-turbo `/api/hardware` response shape as of the `mlx-het-turbo-api-hardware.json` example in this repository. If the endpoint changes, open an issue with the response shape and Home Assistant logs.
 
 ## Development
 
 Run a quick syntax check before pushing changes:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile custom_components/omlx_monitor/*.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile custom_components/mlx_het_turbo/*.py
 ```

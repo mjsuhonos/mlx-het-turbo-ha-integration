@@ -6,14 +6,14 @@ import logging
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import OmlxApiError, OmlxClient
+from .api import MlxHetTurboApiError, MlxHetTurboClient
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 
 LOGGER = logging.getLogger(__name__)
 
 
-class OmlxCoordinator(DataUpdateCoordinator[dict]):
-    def __init__(self, hass: HomeAssistant, client: OmlxClient) -> None:
+class MlxHetTurboCoordinator(DataUpdateCoordinator[dict]):
+    def __init__(self, hass: HomeAssistant, client: MlxHetTurboClient) -> None:
         super().__init__(
             hass,
             LOGGER,
@@ -24,6 +24,6 @@ class OmlxCoordinator(DataUpdateCoordinator[dict]):
 
     async def _async_update_data(self) -> dict:
         try:
-            return await self.client.stats()
-        except OmlxApiError as err:
+            return await self.client.hardware()
+        except MlxHetTurboApiError as err:
             raise UpdateFailed(str(err)) from err
